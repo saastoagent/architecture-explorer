@@ -1,4 +1,4 @@
-import {sourceTree,levelForZoom,visibleTree,displayLinks,tileBranches} from "./hierarchy.js"
+import {sourceTree,levelForZoom,visibleTree,displayLinks,tileBranches,autoNodes,autoLinks} from "./hierarchy.js"
 const find = id => document.getElementById(id)
 
 function setupTheme() {
@@ -65,7 +65,7 @@ const stack=[]
 const overview="Overview"
 const reading=()=>current?.mode===overview
 const exact = (item,other) => item.file===other.file && item.symbol===other.symbol
-let hierarchy
+let hierarchy,automaticLinks
 const treeOpen=new Map()
 function tree(){
   if(!hierarchy)return
@@ -262,7 +262,9 @@ window.openSnapshot = data => {
   find("warning").textContent=issues.length+" parse errors"
   find("warning").title=issues.join("\n")
   const total=Object.values(data.blocks).reduce((count,blocks)=>count+blocks.length,0)
-  find("version").textContent=Object.keys(data.files).length+" files · "+total+" symbols · "+data.revision
+  const files=Object.keys(data.files).length
+  automaticLinks=autoLinks(files)
+  find("version").textContent=files+" files · "+total+" symbols · "+data.revision
   openJourney(overview)
 }
 for(const name of [overview,"Connections"])find("journey").add(new Option(name,name))
@@ -279,8 +281,45 @@ const graph = (() => {
   const overrides=new Map()
   let model,level=0,zoomAnchor
   let width=0,height=0,drag,renderId,hovered
-  let nodeTarget,linkLayer,linkFocus,shownLinks=[]
-  const nodes=find("nodes"),lines=find("lines")
+  let nodeTarget,linkLayer,linkFocus,linkLimit,shownLinks=[]
+  const focusLines=find("focusLines")
+  function densitySlider(id,output,auto,change){
+    const slider=find(id),readout=find(output),reset=find(auto)
+    let manual
+    slider.oninput=()=>{
+      manual=slider.value===slider.max ? Infinity : slider.valueAsNumber
+      change()
+    }
+    reset.onclick=()=>{manual=undefined;change()}
+    return {
+      get manual(){return manual},
+      show(value){
+        const focused=value==="focus"
+        const automatic=manual===undefined && !focused
+        const text=focused ? "—" : value===Infinity ? "All" : String(value)
+        const description=focused ? "Focus" : (automatic?"Auto, ":"")+text
+        if(description===slider.getAttribute("aria-valuetext"))return
+        reset.setAttribute("aria-pressed",String(automatic))
+        if(automatic){
+          // Leave headroom for zoomed-in targets. The last stop means All.
+          slider.max=Math.max(250,2*value)+1
+          slider.value=value
+        }
+        readout.value=text
+        slider.setAttribute("aria-valuetext",description)
+      }
+    }
+  }
+  const nodes=densitySlider("nodes","nodeCount","autoNodes",resetBranches)
+  const lines=densitySlider("lines","lineCount","autoLines",()=>{
+    focusLines.setAttribute("aria-pressed","false")
+    render()
+  })
+  const focusing=()=>focusLines.getAttribute("aria-pressed")==="true"
+  focusLines.onclick=()=>{
+    focusLines.setAttribute("aria-pressed",String(!focusing()))
+    render()
+  }
   function toggle(item){
     const entry=model.visible.get(item.id)
     if(!entry)return
@@ -334,13 +373,10 @@ const graph = (() => {
     }
     const names=["","Groups","Packages","Files","Symbols","Methods"]
     find("level").options[0].textContent="Auto · "+names[level]
-    drawLinks()
   }
   function drawLinks(focus){
     linkFocus=focus
-    const automatic=Object.keys(catalog.files).length>250 ? 50 : 100
-    const limit=lines.value==="auto" ? automatic : lines.value==="focus" ? "focus" : Number(lines.value)
-    shownLinks=displayLinks([...model.pairs.values()],limit,focus)
+    shownLinks=displayLinks([...model.pairs.values()],linkLimit,focus)
     linkLayer.replaceChildren()
     for(const edge of shownLinks){
       edge.path=svg("path",{fill:"none","class":"relation","data-count":edge.total},linkLayer)
@@ -350,7 +386,7 @@ const graph = (() => {
     const total=model.pairs.size
     const count=shownLinks.length===total ? total : shownLinks.length+" of "+total
     find("key").textContent=model.leaves.length+" nodes · "+count+" links"+(shownLinks.length?" · ┄ inferred":"")
-    find("gestures").textContent=limit==="focus" ? "Hover or select a node to see its links" :
+    find("gestures").textContent=linkLimit==="focus" ? "Hover or select a node to see its links" :
       "Click a group to expand · Drag to pan · Scroll to zoom"
   }
   function positionLinks(){
@@ -414,7 +450,7 @@ const graph = (() => {
     if(!model)return
     const key=find("search").value.toLowerCase().trim()
     const focus=hovered||model.endpoint(current.file,current.symbol)
-    if(lines.value==="focus" && focus!==linkFocus){
+    if(linkLimit==="focus" && focus!==linkFocus){
       drawLinks(focus)
       positionLinks()
     }
@@ -439,11 +475,7 @@ const graph = (() => {
   }
   const detailAt=zoom=>levelForZoom(zoom*(window.innerWidth<=700 ? .8 : 1))
   function nodeBudget(zoom){
-    if(nodes.value!=="auto")return Number(nodes.value)
-    // Scale in steps to avoid rearranging branches on every wheel tick.
-    const capacity=25*Math.max(1,Math.round(width*height/500000))
-    const scale=2**Math.floor(Math.log2(Math.max(1,zoom*zoom)))
-    return capacity*scale
+    return nodes.manual ?? autoNodes(width,height,zoom)
   }
   function paint(){
     renderId=null
@@ -453,12 +485,20 @@ const graph = (() => {
     if(!width||!height)return
     const next=Number(find("level").value)||detailAt(camera.zoom)
     const target=nodeBudget(camera.zoom)
-    if(next!==level||nodeTarget!==target||!model){
+    const limit=focusing() ? "focus" : lines.manual ?? automaticLinks
+    const changed=next!==level||nodeTarget!==target||!model
+    if(changed){
       level=next
       nodeTarget=target
       hovered=null
       rebuild()
     }
+    if(changed||linkLimit!==limit){
+      linkLimit=limit
+      drawLinks()
+    }
+    nodes.show(target)
+    lines.show(limit)
     tileBranches(model.roots,6,5,width-12,height-28,locate)
     if(zoomAnchor){
       const anchor=model.visible.get(zoomAnchor.id)
@@ -549,8 +589,8 @@ const graph = (() => {
     camera.vertical+=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0
     render()
   }
-  nodes.onchange=find("level").onchange=()=>{overrides.clear();model=null;render()}
-  lines.onchange=()=>{if(model)drawLinks();render()}
+  function resetBranches(){overrides.clear();model=null;render()}
+  find("level").onchange=resetBranches
   find("fit").onclick=fit
   find("zoomIn").onclick=()=>zoom(1.35)
   find("zoomOut").onclick=()=>zoom(1/1.35)

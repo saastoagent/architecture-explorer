@@ -24,27 +24,25 @@
     <div class="heading">
       <label for="journey">Explore</label><select id="journey"></select>
       <div id="camera">
-        <select id="nodes" aria-label="Node target" title="Target number of nodes. Expand branches manually to see more.">
-          <option value="auto">Nodes · Auto</option>
-          <option value="25">Nodes · 25</option>
-          <option value="50">Nodes · 50</option>
-          <option value="100">Nodes · 100</option>
-          <option value="250">Nodes · 250</option>
-          <option value="Infinity">All nodes</option>
-        </select>
-        <select id="lines" aria-label="Visible links" title="Show the strongest links, focus on one node, or hide lines">
-          <option value="auto">Links · Auto</option>
-          <option value="25">Top 25 links</option>
-          <option value="50">Top 50 links</option>
-          <option value="100">Top 100 links</option>
-          <option value="focus">Focus links</option>
-          <option value="0">Hide links</option>
-          <option value="Infinity">All links</option>
-        </select>
-        <select id="level" aria-label="Hierarchy detail"><option value="0">Auto</option><option value="1">Groups</option><option value="2">Packages</option><option value="3">Files</option><option value="4">Symbols</option><option value="5">Methods</option></select>
-        <button id="zoomOut" aria-label="Zoom out">−</button>
-        <button id="zoomIn" aria-label="Zoom in">+</button>
-        <button id="fit">Fit all</button>
+        <div class="limits">
+          <div class="density">
+            <span>Nodes</span><output for="nodes" id="nodeCount"></output>
+            <button id="autoNodes" aria-label="Automatic node target" aria-pressed="true" title="Adjust the target to map size and zoom">Auto</button>
+            <input id="nodes" type="range" min="1" max="251" aria-label="Node target" title="Target visible nodes. Slide right to show all at this detail level.">
+          </div>
+          <div class="density">
+            <span>Links</span><output for="lines" id="lineCount"></output>
+            <button id="autoLines" aria-label="Automatic link limit" aria-pressed="true" title="Show up to 100 links, or 50 above 250 files">Auto</button>
+            <button id="focusLines" aria-pressed="false" title="Only show links for the hovered or selected node">Focus</button>
+            <input id="lines" type="range" min="0" max="251" aria-label="Visible links" title="Strongest links. Slide left to hide or right to show all.">
+          </div>
+        </div>
+        <div class="zoom">
+          <select id="level" aria-label="Hierarchy detail"><option value="0">Auto</option><option value="1">Groups</option><option value="2">Packages</option><option value="3">Files</option><option value="4">Symbols</option><option value="5">Methods</option></select>
+          <button id="zoomOut" aria-label="Zoom out">−</button>
+          <button id="zoomIn" aria-label="Zoom in">+</button>
+          <button id="fit">Fit all</button>
+        </div>
       </div>
     </div>
     <div id="space" tabindex="0" aria-label="Overview. Drag or use arrow keys to pan. Scroll to zoom.">

@@ -104,9 +104,17 @@ code i{font-style:normal}
 #world .cluster{font-weight:650;font-size:13px;fill:var(--tone);pointer-events:none}
 #world .filename{font:11px var(--mono);paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#31413f;pointer-events:none}
 #world .orb.chosen .filename{display:block!important;font-weight:bold}
-#camera{gap:5px;margin-left:auto;flex-wrap:wrap;align-items:center}
+#camera{gap:14px;margin-left:auto;flex-wrap:wrap;align-items:center}
+#camera .zoom{display:flex;align-items:center;gap:5px}
+#camera .limits{display:flex;gap:14px}
+#camera .density{display:grid;grid-template-columns:auto minmax(32px,1fr) auto auto;align-items:center;column-gap:4px;font-size:12px}
+#camera .density button{font-size:12px;padding:2px 6px;border-radius:6px;color:var(--sub)}
+#camera .density button[aria-pressed=true]{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.density output{color:var(--green);font-variant-numeric:tabular-nums}
+.density input{grid-column:1/-1;width:100%;min-width:0;height:18px;padding:0;margin:0;cursor:pointer;accent-color:var(--green)}
 #camera select{max-width:none}
 #camera button{font-weight:600}
+.overview #canvas{container-type:inline-size}
 .overview .heading{justify-content:flex-start;padding:11px 18px;flex-wrap:wrap}
 #key{font-size:12px;white-space:pre;margin-right:12px}
 #gestures{position:absolute;bottom:5px;left:0;right:0;text-align:center;color:#50615c;font-size:12px;pointer-events:none}
@@ -135,7 +143,16 @@ code i{font-style:normal}
 #world .orb .filename{cursor:pointer;pointer-events:auto}
 #level{max-width:none}
 @media(max-width:920px){#camera{flex-wrap:wrap}#live{margin-left:auto}}
-@media(max-width:700px){header>span{display:none}.overview .heading{flex-wrap:wrap}.overview .heading select{max-width:none}#camera{gap:3px}.overview #camera button{padding:6px 8px}}
+@media(max-width:700px){header>span{display:none}.overview .heading select{max-width:none}#camera .density input{height:24px}}
+@container (max-width:700px){
+  .overview .heading{gap:8px;padding:8px;justify-content:space-between}
+  .overview .heading label{display:none}
+  .overview #camera{display:contents}
+  #camera .zoom{order:1;gap:3px}
+  #camera .limits{order:2;width:100%;gap:8px}
+  #camera .density{flex:1 1 auto}
+  .overview #camera .zoom button,.overview .heading select{padding:6px}
+}
 
 #warning{color:#9b4511}
 #project{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:30vw}

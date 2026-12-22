@@ -1,8 +1,30 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import {readFile} from "node:fs/promises"
+import {createHash} from "node:crypto"
 import {analyze} from "../dist/analysis.js"
 import {configuration} from "../dist/sources.js"
-import {sourceTree,visibleTree,displayLinks} from "../dist/hierarchy.js"
+import {sourceTree,visibleTree,displayLinks,autoNodes,autoLinks} from "../dist/hierarchy.js"
+
+test("each viewer dependency has a URL tied to the built file it loads", async()=>{
+  const chain=["index.html","home.js","viewer.html","explorer.js","hierarchy.js"]
+  for (const [i,parent] of chain.slice(0,-1).entries()) {
+    const child=chain[i+1]
+    const bytes=await readFile(new URL("../dist/"+child,import.meta.url))
+    const revision=createHash("sha256").update(bytes).digest("hex").slice(0,16)
+    const source=await readFile(new URL("../dist/"+parent,import.meta.url),"utf8")
+    assert.ok(source.includes('"./'+child+'?v='+revision+'"'),parent+" must request the current "+child)
+  }
+})
+
+test("automatic slider targets follow canvas area, zoom steps and project size",()=>{
+  assert.equal(autoNodes(360,480,1),25)
+  assert.equal(autoNodes(1200,750,1.35),50)
+  assert.equal(autoNodes(1200,750,1.5),100)
+  assert.equal(autoNodes(1200,750,2),200)
+  assert.equal(autoLinks(250),100)
+  assert.equal(autoLinks(251),50)
+})
 
 test("a node target folds whole branches and retains their link counts",()=>{
   const files={"app/a.py":"","app/b.py":"","app/c.py":"","lib/d.py":"","lib/e.py":""}

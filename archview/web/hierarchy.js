@@ -44,6 +44,16 @@ export function levelForZoom(zoom) {
   return 5
 }
 
+// Scale in steps to avoid rearranging branches on every wheel tick.
+export function autoNodes(width,height,zoom) {
+  const capacity=25*Math.max(1,Math.round(width*height/500000))
+  return capacity*2**Math.floor(Math.log2(Math.max(1,zoom*zoom)))
+}
+
+export function autoLinks(files) {
+  return files>250 ? 50 : 100
+}
+
 // Spend the available space on whole branches, breadth first. A manual
 // expansion takes priority even if its children exceed the target.
 function expandedBranches(roots,level,overrides,target) {

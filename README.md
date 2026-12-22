@@ -73,12 +73,12 @@ Both options create a snapshot. Use **Home** to return to the picker, then choos
 
 ### Explore a large project
 
-Start with **Nodes · Auto** and **Links · Auto**. Folders expand as space allows, and the footer shows how many links are drawn at the current level. These settings only affect the map. Search and **View links** still use the full index.
+Both sliders start on **Auto**. The numbers above them show the current target and limit. The footer shows how many nodes and links the map actually draws. Drag either slider or use the arrow keys to set a value. Click its **Auto** button to reset it. Search and **View links** still use the full index.
 
-- **Nodes** sets a target of 25, 50, 100 or 250 visible nodes. Explorer folds whole branches so counts can be lower. Top-level groups and branches you expand manually can exceed the target. **All nodes** removes the target at the chosen detail level.
-- **Links** can show the top 25, 50 or 100 lines ranked by the number of relationships they combine. Auto shows up to 100 lines for projects with at most 250 files and 50 for larger projects.
-- Choose **Focus links** to show only lines touching the node you hover over or select. Choose **Hide links** to read the folder layout without lines.
-- For a complete file-level view, choose **Files**, **All nodes** and **All links**. Rendering every line on a large project can slow the browser.
+- **Nodes** on Auto targets 25 nodes per 500,000 pixels of map area at normal zoom, rounded to the nearest 25 with a minimum of 25. The target doubles at each zoom threshold (about 1.4×, 2×, 2.8×, 4× and 5.7×). Folders expand as a unit, so fewer nodes may fit. Top-level groups and manually expanded branches can exceed the target.
+- **Links** shows the strongest connections first, ranked by the number of relationships each line represents. Auto allows up to **100** lines for projects with 250 files or fewer and **50** for larger projects.
+- Slide **Links** to **0** to hide lines. Toggle **Focus** to see only connections to the node you hover over or select.
+- Slide either control all the way right for **All** at the current detail level. Rendering every line on a large project can slow the browser.
 
 ### Reproduce the screenshot with Requests
 
@@ -88,7 +88,7 @@ From the Explorer checkout, clone [Requests 2.32.5](https://github.com/psf/reque
 git clone --depth 1 --branch v2.32.5 https://github.com/psf/requests.git ../requests-2.32.5
 ```
 
-1. Open the `requests-2.32.5` folder. Choose **Files**, **All nodes** and **All links** to see **36 files, 755 symbols and 90 file-to-file links**.
+1. Open the `requests-2.32.5` folder. Choose **Files** and slide both controls to **All** to see **36 files, 755 symbols and 90 file-to-file links**.
 2. Search for `Session.request` and press **Enter** to read [sessions.py, lines 500–591](https://github.com/psf/requests/blob/v2.32.5/src/requests/sessions.py#L500-L591).
 3. Click **View links**. Find `Session.get` and `Session.post` under **Incoming**.
 4. Under **Outgoing**, choose [`Session.prepare_request`](https://github.com/psf/requests/blob/v2.32.5/src/requests/sessions.py#L457-L498). Click **Back**, then follow `Session.send`. Choose **Full file** for context.

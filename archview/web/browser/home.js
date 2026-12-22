@@ -69,6 +69,9 @@ async function display(snapshot) {
   document.body.append(frame)
   await loaded
   try {
+    if (typeof frame.contentWindow.openSnapshot !== "function") {
+      throw Error("The map viewer failed to start. Reload the page and open the project again.")
+    }
     frame.contentWindow.openSnapshot(snapshot)
     frame.contentDocument.getElementById("switch").onclick = showHome
   } catch (e) {

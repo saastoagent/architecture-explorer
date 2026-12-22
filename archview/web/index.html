@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Architecture Explorer</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./explorer.js"></script>
+</head>
+<body>
+<header>
+  <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#275948"/><path d="M8 22V8h7a6 6 0 0 1 6 6v8M8 15h13" stroke="#fff" stroke-width="2"/><circle cx="21" cy="22" r="3" fill="#fbc47e"/></svg>
+  <strong id="project">Project</strong><span class="divider">/</span><span>Architecture Explorer</span>
+  <small id="warning" hidden></small><small id="version"></small><a id="switch" href="./">Home</a><small id="live" class="healthy" role="status">Snapshot</small>
+  <button type="button" id="theme" aria-label="Dark mode" title="Dark mode">&#9790;</button>
+</header>
+<main>
+  <nav>
+    <div class="search"><input id="search" type="search" aria-label="Search files and symbols" placeholder="Find a file or symbol…"></div>
+    <div id="tree"></div>
+  </nav>
+  <section id="canvas">
+    <div class="heading">
+      <label for="journey">Explore</label><select id="journey"></select>
+      <div id="camera">
+        <select id="nodes" aria-label="Node target" title="Target number of nodes. Expand branches manually to see more.">
+          <option value="auto">Nodes · Auto</option>
+          <option value="25">Nodes · 25</option>
+          <option value="50">Nodes · 50</option>
+          <option value="100">Nodes · 100</option>
+          <option value="250">Nodes · 250</option>
+          <option value="Infinity">All nodes</option>
+        </select>
+        <select id="lines" aria-label="Visible links" title="Show the strongest links, focus on one node, or hide lines">
+          <option value="auto">Links · Auto</option>
+          <option value="25">Top 25 links</option>
+          <option value="50">Top 50 links</option>
+          <option value="100">Top 100 links</option>
+          <option value="focus">Focus links</option>
+          <option value="0">Hide links</option>
+          <option value="Infinity">All links</option>
+        </select>
+        <select id="level" aria-label="Hierarchy detail"><option value="0">Auto</option><option value="1">Groups</option><option value="2">Packages</option><option value="3">Files</option><option value="4">Symbols</option><option value="5">Methods</option></select>
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="fit">Fit all</button>
+      </div>
+    </div>
+    <div id="space" tabindex="0" aria-label="Overview. Drag or use arrow keys to pan. Scroll to zoom.">
+      <svg id="world" aria-label="Source files clustered by module"></svg>
+      <p id="empty" hidden>No supported source files found in this directory.</p>
+      <div id="hint" hidden></div>
+      <div id="gestures">Click a group to expand · Drag to pan · Scroll to zoom</div>
+    </div>
+    <div class="graph">
+      <div id="map"></div>
+      <div id="guide"></div>
+    </div>
+    <div id="legend"><small id="key">● File &nbsp; • Symbol &nbsp; ┄ Inferred</small></div>
+  </section>
+  <article>
+    <div class="details">
+      <div id="path"></div>
+      <div class="title"><h2 id="name"></h2><button id="back">← Back</button><button id="closeSource" aria-label="Close source">✕</button></div>
+      <p id="summary"></p>
+      <div id="neighbors"></div>
+    </div>
+    <div class="tools">
+      <select id="symbol" aria-label="Jump to code block"></select>
+      <button id="expand">Full file</button>
+      <a id="editor">GitHub ↗</a>
+    </div>
+    <div id="source" tabindex="0" aria-label="Source code"></div>
+  </article>
+</main>
+</body>
+</html>

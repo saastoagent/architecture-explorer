@@ -1,0 +1,14 @@
+{
+  "name": "architecture-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-browser.mjs",
+    "test": "npm run build && node --test tests/browser.test.mjs"
+  },
+  "dependencies": {
+    "@vscode/tree-sitter-wasm": "0.3.1",
+    "smol-toml": "1.9.1",
+    "web-tree-sitter": "0.27.3"
+  }
+}

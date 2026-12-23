@@ -49,6 +49,7 @@ function showMap(frame) {
 }
 function showHome(event) {
   event.preventDefault()
+  if (location.search === "?demo=requests") history.replaceState(null, "", "./")
   syncTheme(viewer.contentDocument,document)
   viewer.hidden = true
   document.body.style.overflow = ""
@@ -115,4 +116,10 @@ form.onsubmit = async event => {
     controls.forEach(el => el.disabled = false)
     submit.replaceChildren(...label)
   }
+}
+
+if (location.search === "?demo=requests") {
+  mode(false)
+  input.value = "https://github.com/psf/requests"
+  form.requestSubmit()
 }

@@ -1,5 +1,9 @@
 # Architecture Explorer
 
+**[Open Explorer](https://saastoagent.github.io/architecture-explorer/)** · **[Try a demo](https://saastoagent.github.io/architecture-explorer/?demo=requests)** with [Requests](https://github.com/psf/requests)
+
+No installation required. The demo opens the latest code from Requests’ default branch. Click **Home** to explore your own project.
+
 Explore a local folder or public GitHub repository as an interactive 2D map. Zoom from folders to methods, read the source behind a symbol and follow its incoming and outgoing links. **Analysis runs in your browser.** Local source stays in your tab. Explorer never starts the project or calls an AI model.
 
 ## Copy this prompt to get started

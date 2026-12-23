@@ -176,7 +176,7 @@ function draw(){
       for(const item of list)group.append(node(item))
       map.append(group)
     }
-    guide.textContent="Browser analysis. Dashed lines show inferred links. Dynamic calls may be missing."
+    guide.textContent="Cards marked Inferred show possible connections. Dynamic calls may be missing."
   }
   map.parentElement.scrollTop=savedScroll
 }

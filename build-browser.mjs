@@ -4,6 +4,7 @@ import {createHash} from "node:crypto"
 const web = "archview/web/"
 const out = "dist/"
 await mkdir(out+"toml", {recursive:true})
+await copyFile("LICENSE",out+"LICENSE.txt")
 async function copy(dir, names, prefix="") {
   for (const name of names) await copyFile(dir+name, out+prefix+name)
 }
